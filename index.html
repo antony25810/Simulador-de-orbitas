@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Órbitas Satelitales</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Import Map: Three.js moderno con ES Modules (jsDelivr CDN) -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+        }
+    }
+    </script>
+    <!-- Global error handler: muestra errores JS en pantalla -->
+    <script>
+    window.addEventListener('error', function(e) {
+        var d = document.getElementById('error-overlay');
+        if (!d) {
+            d = document.createElement('div');
+            d.id = 'error-overlay';
+            d.style.cssText = 'position:fixed;top:10px;left:10px;z-index:9999;background:rgba(200,0,0,0.9);color:#fff;padding:16px 24px;border-radius:8px;font:14px monospace;max-width:80vw;white-space:pre-wrap;pointer-events:auto;';
+            document.body.appendChild(d);
+        }
+        d.textContent += (e.message || e) + '\n' + (e.filename ? e.filename + ':' + e.lineno : '') + '\n';
+    });
+    </script>
+</head>
+<body>
+    <!-- Canvas 3D -->
+    <div id="canvas-container"></div>
+
+    <!-- Contenedor CSS2DRenderer (labels nítidos) -->
+    <div id="label-container"></div>
+
+    <!-- Panel de información -->
+    <div id="info-panel">
+        <div class="panel-header">
+            <h1>🛰️ ORBITAL SIM</h1>
+            <p class="subtitle">Campo Inverso al Cuadrado</p>
+        </div>
+
+        <div class="equations-section">
+            <h3>Ecuaciones del Modelo</h3>
+            <div class="equation" id="eq-main">
+                r = r₀ · (1 + e) / (1 + e·cos θ)
+            </div>
+            <div class="equation small">
+                e = A·m·h² / k
+            </div>
+            <div class="equation small">
+                r₀ = m·h² / [k·(1 + e)]
+            </div>
+        </div>
+
+        <div class="controls-section">
+            <h3>Órbitas</h3>
+            <div id="orbit-toggles"></div>
+        </div>
+
+        <div class="controls-section">
+            <h3>Parámetros</h3>
+            <div class="slider-group">
+                <label>Excentricidad personalizada</label>
+                <input type="range" id="eccentricity-slider" min="0" max="95" value="0" step="1">
+                <span id="ecc-value">0.000</span>
+            </div>
+            <div class="slider-group">
+                <label>Altitud perigeo (km)</label>
+                <input type="range" id="altitude-slider" min="200" max="40000" value="400" step="100">
+                <span id="alt-value">400</span>
+            </div>
+            <div class="slider-group">
+                <label>Velocidad simulación</label>
+                <input type="range" id="speed-slider" min="1" max="100" value="20" step="1">
+                <span id="speed-value">20x</span>
+            </div>
+        </div>
+
+        <div class="telemetry-section">
+            <h3>Telemetría en Vivo</h3>
+            <div id="telemetry-data">
+                <div class="telem-row">
+                    <span class="telem-label">Satélite activo:</span>
+                    <span class="telem-val" id="telem-name">—</span>
+                </div>
+                <div class="telem-row">
+                    <span class="telem-label">Altitud:</span>
+                    <span class="telem-val" id="telem-alt">— km</span>
+                </div>
+                <div class="telem-row">
+                    <span class="telem-label">Velocidad:</span>
+                    <span class="telem-val" id="telem-vel">— km/s</span>
+                </div>
+                <div class="telem-row">
+                    <span class="telem-label">Anomalía θ:</span>
+                    <span class="telem-val" id="telem-theta">—°</span>
+                </div>
+                <div class="telem-row">
+                    <span class="telem-label">Periodo:</span>
+                    <span class="telem-val" id="telem-period">— h</span>
+                </div>
+                <div class="telem-row">
+                    <span class="telem-label">Excentricidad:</span>
+                    <span class="telem-val" id="telem-ecc">—</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="view-buttons">
+            <button id="btn-reset">Reset Vista</button>
+            <button id="btn-trails">Trails</button>
+            <button id="btn-labels">Labels</button>
+        </div>
+    </div>
+
+    <!-- Indicador de anomalía verdadera -->
+    <canvas id="theta-gauge" width="200" height="200"></canvas>
+
+    <!-- Módulo principal -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
